@@ -1,0 +1,17 @@
+name: Build Particles
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install SFML 2
+        run: sudo apt-get update && sudo apt-get install -y libsfml-dev
+      - name: Compile C++17 with warnings as errors
+        run: make -j2 CXXFLAGS="-std=c++17 -Wall -Wextra -Werror"
+      - name: Verify the executable
+        run: test -x program
