@@ -4,6 +4,7 @@ LDFLAGS = -lsfml-graphics -lsfml-window -lsfml-system
 
 SRC = main.cpp Engine.cpp Matrices.cpp Particle.cpp
 OBJ = $(SRC:.cpp=.o)
+DEP = $(OBJ:.o=.d)
 TARGET = program
 TEST_TARGET = matrix_tests
 PARTICLE_TEST_TARGET = particle_timestep_tests
@@ -16,7 +17,7 @@ $(TARGET): $(OBJ)
 	$(CXX) $(OBJ) -o $(TARGET) $(LDFLAGS)
 
 %.o: %.cpp
-	$(CXX) $(CXXFLAGS) -c $<
+	$(CXX) $(CXXFLAGS) -MMD -MP -c $< -o $@
 
 $(TEST_TARGET): tests/matrix_tests.cpp Matrices.cpp Matrices.h
 	$(CXX) $(CXXFLAGS) -I. tests/matrix_tests.cpp Matrices.cpp -o $(TEST_TARGET)
@@ -29,4 +30,6 @@ check: $(TEST_TARGET) $(PARTICLE_TEST_TARGET)
 	./$(PARTICLE_TEST_TARGET)
 
 clean:
-	rm -f $(OBJ) $(TARGET) $(TEST_TARGET) $(PARTICLE_TEST_TARGET)
+	rm -f $(OBJ) $(DEP) $(TARGET) $(TEST_TARGET) $(PARTICLE_TEST_TARGET)
+
+-include $(DEP)
