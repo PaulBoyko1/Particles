@@ -1,4 +1,5 @@
 #include "Particle.h"
+#include <algorithm>
 #include <cmath>
 #include <cstdlib>
 
@@ -50,14 +51,16 @@ void Particle::draw(RenderTarget& target, RenderStates states) const {
 	
 }
 void Particle::update(float dt) {
+	if (!std::isfinite(dt) || dt <= 0.0f || m_ttl <= 0.0f) return;
+	dt = std::min(dt, m_ttl);
 	m_ttl -= dt;
-	//the functions rotate, scale, and translate will be defined later
 	rotate(dt * m_radiansPerSec);
-	scale(SCALE);
-	float dx, dy;
-	dx = m_vx * dt;
+	// Retain the original shrink factor at 60 frames per second.
+	scale(std::pow(SCALE, dt * 60.0));
+	// Integrate constant acceleration using the initial vertical velocity.
+	const double dx = m_vx * dt;
+	const double dy = m_vy * dt - 0.5 * G * dt * dt;
 	m_vy -= G * dt;
-	dy = m_vy * dt;
 	translate(dx, dy);
 }
 void Particle::translate(double xShift, double yShift) {
