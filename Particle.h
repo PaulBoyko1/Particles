@@ -12,7 +12,9 @@ public:
   Particle(RenderTarget& target, int numPoints, Vector2i mouseClickPosition);
   virtual void draw(RenderTarget& target, RenderStates states) const override;
   void update(float dt);
-  float getTTL() { return m_ttl; }
+  float getTTL() const { return m_ttl; }
+  Vector2f getCenter() const { return m_centerCoordinate; }
+  Vector2f getVertexPosition(int index) const { return Vector2f(m_A(0, index), m_A(1, index)); }
   //Functions for unit testing
   bool almostEqual(double a, double b, double eps = 0.0001);
   void unitTests();

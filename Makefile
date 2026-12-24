@@ -6,6 +6,7 @@ SRC = main.cpp Engine.cpp Matrices.cpp Particle.cpp
 OBJ = $(SRC:.cpp=.o)
 TARGET = program
 TEST_TARGET = matrix_tests
+PARTICLE_TEST_TARGET = particle_timestep_tests
 
 .PHONY: all check clean
 
@@ -20,8 +21,12 @@ $(TARGET): $(OBJ)
 $(TEST_TARGET): tests/matrix_tests.cpp Matrices.cpp Matrices.h
 	$(CXX) $(CXXFLAGS) -I. tests/matrix_tests.cpp Matrices.cpp -o $(TEST_TARGET)
 
-check: $(TEST_TARGET)
+$(PARTICLE_TEST_TARGET): tests/particle_timestep.cpp Particle.cpp Matrices.cpp Particle.h Matrices.h
+	$(CXX) $(CXXFLAGS) -I. tests/particle_timestep.cpp Particle.cpp Matrices.cpp -o $@ $(LDFLAGS)
+
+check: $(TEST_TARGET) $(PARTICLE_TEST_TARGET)
 	./$(TEST_TARGET)
+	./$(PARTICLE_TEST_TARGET)
 
 clean:
-	rm -f $(OBJ) $(TARGET) $(TEST_TARGET)
+	rm -f $(OBJ) $(TARGET) $(TEST_TARGET) $(PARTICLE_TEST_TARGET)
