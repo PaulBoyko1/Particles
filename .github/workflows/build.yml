@@ -15,3 +15,5 @@ jobs:
         run: make -j2 CXXFLAGS="-std=c++17 -Wall -Wextra -Werror"
       - name: Verify the executable
         run: test -x program
+      - name: Run deterministic matrix regressions
+        run: make check CXXFLAGS="-std=c++17 -Wall -Wextra -Werror"

@@ -2,12 +2,16 @@
 #include <cmath>
 #include <iomanip>
 #include <iostream>
+#include <stdexcept>
 using namespace std;
 
 namespace Matrices
 {
         Matrix::Matrix(int _rows, int _cols)
         {
+                if (_rows < 0 || _cols < 0) {
+                        throw std::invalid_argument("Matrix dimensions must be non-negative.");
+                }
                 rows = _rows;
                 cols = _cols;
                 a.resize(rows);
@@ -57,7 +61,7 @@ namespace Matrices
                 if (a.getRows() != b.getRows() || a.getCols() != b.getCols()) return false;
                 for (int i = 0; i < a.getRows(); i++) {
                         for (int j = 0; j < a.getCols(); j++) {
-                                if (std::abs(a(i, j) - b(i, j)) >= 0.001) return false;
+                                if (!(std::abs(a(i, j) - b(i, j)) < 0.001)) return false;
                         }
                 }
                 return true;
