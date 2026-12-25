@@ -19,6 +19,7 @@ void Engine::run() {
     dt = clock.restart();
     sec = dt.asSeconds();
     input();
+    if (!m_Window.isOpen()) break;
     update(sec);
     draw();
   }
@@ -26,10 +27,10 @@ void Engine::run() {
 void Engine::input() {
   Event event;
   while (m_Window.pollEvent(event)) {
-    if (event.type == Event::KeyPressed) {
-      if (event.key.code == Keyboard::Escape) {
-        m_Window.close();
-      }
+    if (event.type == Event::Closed ||
+        (event.type == Event::KeyPressed && event.key.code == Keyboard::Escape)) {
+      m_Window.close();
+      return;
     }
     if (event.type == Event::MouseButtonPressed) {
       if (event.mouseButton.button == Mouse::Left) {
