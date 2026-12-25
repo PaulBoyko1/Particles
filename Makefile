@@ -22,7 +22,7 @@ $(TARGET): $(OBJ)
 $(TEST_TARGET): tests/matrix_tests.cpp Matrices.cpp Matrices.h
 	$(CXX) $(CXXFLAGS) -I. tests/matrix_tests.cpp Matrices.cpp -o $(TEST_TARGET)
 
-$(PARTICLE_TEST_TARGET): tests/particle_timestep.cpp Particle.cpp Matrices.cpp Particle.h Matrices.h
+$(PARTICLE_TEST_TARGET): tests/particle_timestep.cpp Particle.cpp Matrices.cpp Particle.h Matrices.h ParticleSimulation.h
 	$(CXX) $(CXXFLAGS) -I. tests/particle_timestep.cpp Particle.cpp Matrices.cpp -o $@ $(LDFLAGS)
 
 check: $(TEST_TARGET) $(PARTICLE_TEST_TARGET)
