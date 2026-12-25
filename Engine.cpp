@@ -1,4 +1,5 @@
 #include "Engine.h"
+#include "ParticleSimulation.h"
 #include <cstdlib>
 #include <ctime>
 
@@ -44,27 +45,7 @@ void Engine::input() {
   }
 }
 void Engine::update(float dtAsSeconds) {
-  for (/*vector<Particle>::iterator*/ auto i = m_particles.begin(); i != m_particles.end(); )
-  {
-      if (i->getTTL() > 0.0)
-      {
-          i->update(dtAsSeconds);
-          ++i;
-      }
-      else
-      {
-          i = m_particles.erase(i);
-      }
-  }
-  /*for (int i = 0; i < m_particles.size(); i = i) {
-    if (m_particle[i].getTTL() > 0.0) {
-      m_particle[i].update(dtAsSeconds);
-      i++;
-    }
-    else {
-      m_particles.erase(m_particles.begin() + i);
-    }
-  }*/
+  advanceParticles(m_particles, dtAsSeconds);
 }
 void Engine::draw() {
   m_Window.clear();

@@ -1,4 +1,5 @@
 #include "Particle.h"
+#include "ParticleSimulation.h"
 #include <cmath>
 #include <cstdlib>
 #include <iostream>
@@ -43,5 +44,27 @@ int main(int argc, char**) {
     const auto expired = coarse.getCenter();
     coarse.update(1);
     require(distance(coarse.getCenter(), expired) == 0, "expired particle moved");
+    std::vector<Particle> particles;
+    std::srand(42);
+    for (int i = 0; i < 5; ++i) particles.emplace_back(target, 8, sf::Vector2i{640, 640});
+    particles[0].update(4.5f);
+    particles[1].update(3.0f);
+    particles[2].update(5.0f);
+    particles[3].update(4.5f);
+    particles[4].update(1.0f);
+    Particle expectedFirst = particles[1];
+    Particle expectedSecond = particles[4];
+    expectedFirst.update(0.5f);
+    expectedSecond.update(0.5f);
+    advanceParticles(particles, 0.5f);
+    require(particles.size() == 2, "expired particles still present in draw list");
+    require(particles[0].getTTL() == expectedFirst.getTTL() && particles[1].getTTL() == expectedSecond.getTTL(),
+            "survivors reordered or incorrect lifetime");
+    require(distance(particles[0].getCenter(), expectedFirst.getCenter()) == 0
+            && distance(particles[1].getCenter(), expectedSecond.getCenter()) == 0, "survivor motion changed");
+    advanceParticles(particles, 10.0f);
+    require(particles.empty(), "all particles should expire");
+    advanceParticles(particles, 1.0f);
+    require(particles.empty(), "empty simulation update");
     std::cout << "Particle timestep regressions passed\n";
 }
