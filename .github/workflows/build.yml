@@ -9,11 +9,13 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Install SFML 2
-        run: sudo apt-get update && sudo apt-get install -y libsfml-dev
+      - name: Install SFML 2 and graphical test tools
+        run: sudo apt-get update && sudo apt-get install -y libsfml-dev xvfb xauth xdotool libx11-dev
       - name: Compile C++17 with warnings as errors
         run: make -j2 CXXFLAGS="-std=c++17 -Wall -Wextra -Werror"
       - name: Verify the executable
         run: test -x program
-      - name: Run deterministic matrix regressions
+      - name: Run deterministic matrix and particle regressions
         run: make check CXXFLAGS="-std=c++17 -Wall -Wextra -Werror"
+      - name: Exercise graphical window controls
+        run: xvfb-run -a -s '-screen 0 1024x768x24' bash tests/window_smoke.sh
