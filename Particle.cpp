@@ -1,4 +1,5 @@
 #include "Particle.h"
+#include "ParticleCoordinates.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
@@ -12,9 +13,7 @@ Particle::Particle(RenderTarget& target, int numPoints, Vector2i mouseClickPosit
 
 	m_numPoints = numPoints;
 	m_radiansPerSec = (float)rand() / RAND_MAX * pi;
-	m_cartesianPlane.setCenter(0,0);
-	m_cartesianPlane.setSize(target.getSize().x, (-1.0) * target.getSize().y);
-	m_centerCoordinate = target.mapPixelToCoords(mouseClickPosition, m_cartesianPlane);
+	m_centerCoordinate = target.mapPixelToCoords(mouseClickPosition, particleView(target.getSize()));
 	m_vx = (rand() % 401) + 100;
 	m_vy = (rand() % 401) + 100;
 	if (rand() % 2 != 0) m_vx *= -1;
@@ -38,13 +37,11 @@ Particle::Particle(RenderTarget& target, int numPoints, Vector2i mouseClickPosit
 }
 void Particle::draw(RenderTarget& target, RenderStates states) const {
 	VertexArray lines(TriangleFan, m_numPoints + 1);
-	Vector2f center(target.mapCoordsToPixel(m_centerCoordinate, m_cartesianPlane));
-
-	lines[0].position = center;
+	lines[0].position = m_centerCoordinate;
 	lines[0].color = m_color1;
 
 	for (int j = 1; j <= m_numPoints; j++) {
-		lines[j].position = Vector2f(target.mapCoordsToPixel(Vector2f(m_A(0, j - 1), m_A(1, j - 1)), m_cartesianPlane));
+		lines[j].position = getVertexPosition(j - 1);
 		lines[j].color = m_color2;
 	}
 	target.draw(lines, states);

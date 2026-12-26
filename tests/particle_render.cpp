@@ -1,0 +1,43 @@
+#include "Particle.h"
+#include "ParticleCoordinates.h"
+#include <cstdlib>
+#include <cmath>
+#include <iostream>
+#include <stdexcept>
+
+void require(bool ok, const char* message) {
+    if (!ok) throw std::runtime_error(message);
+}
+sf::Image render(sf::RenderTexture& target, const Particle& particle) {
+    target.clear(sf::Color::Black);
+    target.draw(particle);
+    target.display();
+    return target.getTexture().copyToImage();
+}
+int main() {
+    sf::RenderTexture first, second;
+    require(first.create(400, 240), "initial render texture");
+    require(second.create(640, 480), "resized render texture");
+    first.setView(particleView(first.getSize()));
+    second.setView(particleView(second.getSize()));
+    std::srand(7);
+    Particle particle(first, 32, {210, 110});
+    require(particle.getCenter().x > 9.9f && particle.getCenter().x < 10.1f &&
+            particle.getCenter().y > 9.9f && particle.getCenter().y < 10.1f, "click position conversion");
+    const auto original = render(first, particle);
+    const auto resized = render(second, particle);
+    unsigned drawn = 0, mismatch = 0;
+    for (unsigned y = 0; y < 240; ++y)
+        for (unsigned x = 0; x < 400; ++x) {
+            const auto a = original.getPixel(x, y);
+            const auto b = resized.getPixel(x + 120, y + 120);
+            if (a != sf::Color::Black) ++drawn;
+            if (std::abs(int(a.r) - int(b.r)) > 3 || std::abs(int(a.g) - int(b.g)) > 3 ||
+                std::abs(int(a.b) - int(b.b)) > 3) ++mismatch;
+        }
+    require(drawn > 100, "scene should contain a visible particle");
+    require(mismatch < drawn / 20, "resize must preserve geometry and translate center");
+    const auto mapped = second.mapCoordsToPixel(particle.getCenter());
+    require(std::abs(mapped.x - 330) <= 1 && std::abs(mapped.y - 230) <= 1, "resized mapping");
+    std::cout << "Render resize regression passed; drawn pixels " << drawn << ", mismatches " << mismatch << '\n';
+}

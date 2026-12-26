@@ -23,6 +23,7 @@ for method in escape close; do
   done
   grep -q 'Unit tests complete.  Starting engine' "$temp/$method.log"
   xdotool windowfocus --sync "$window"
+  timeout 12s xdotool windowsize --sync "$window" 640 480
   xdotool mousemove --window "$window" 160 160 click 1
   sleep 0.2
   if [[ "$method" = escape ]]; then

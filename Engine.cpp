@@ -1,11 +1,13 @@
 #include "Engine.h"
 #include "ParticleSimulation.h"
+#include "ParticleCoordinates.h"
 #include <cstdlib>
 #include <ctime>
 
 Engine::Engine() {
   VideoMode desktop = VideoMode::getDesktopMode();
   m_Window.create(desktop, "Click for particles!");
+  m_Window.setView(particleView(m_Window.getSize()));
 }
 void Engine::run() {
   Clock clock;
@@ -32,6 +34,9 @@ void Engine::input() {
         (event.type == Event::KeyPressed && event.key.code == Keyboard::Escape)) {
       m_Window.close();
       return;
+    }
+    if (event.type == Event::Resized && event.size.width && event.size.height) {
+      m_Window.setView(particleView({event.size.width, event.size.height}));
     }
     if (event.type == Event::MouseButtonPressed) {
       if (event.mouseButton.button == Mouse::Left) {
