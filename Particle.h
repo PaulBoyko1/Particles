@@ -10,6 +10,7 @@ class Particle : public Drawable
 {
 public:
   Particle(RenderTarget& target, int numPoints, Vector2i mouseClickPosition);
+  // Draw using the target's current Cartesian particle view.
   virtual void draw(RenderTarget& target, RenderStates states) const override;
   void update(float dt);
   float getTTL() const { return m_ttl; }
@@ -25,7 +26,6 @@ private:
   float m_radiansPerSec;
   float m_vx;
   float m_vy;
-  View m_cartesianPlane;
   Color m_color1;
   Color m_color2;
   Matrix m_A;

@@ -19,3 +19,5 @@ jobs:
         run: make check CXXFLAGS="-std=c++17 -Wall -Wextra -Werror"
       - name: Exercise graphical window controls
         run: xvfb-run -a -s '-screen 0 1024x768x24' bash tests/window_smoke.sh
+      - name: Verify particle geometry after target resize
+        run: xvfb-run -a make check-render CXXFLAGS="-std=c++17 -Wall -Wextra -Werror"
