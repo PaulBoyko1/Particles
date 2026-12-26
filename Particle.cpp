@@ -3,12 +3,17 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include <stdexcept>
 
 namespace {
 constexpr double pi = 3.14159265358979323846;
+int validatedPointCount(int count) {
+	if (count < 3) throw std::invalid_argument("Particle needs at least three perimeter points");
+	return count;
+}
 }
 
-Particle::Particle(RenderTarget& target, int numPoints, Vector2i mouseClickPosition) : m_A(2, numPoints) {
+Particle::Particle(RenderTarget& target, int numPoints, Vector2i mouseClickPosition) : m_A(2, validatedPointCount(numPoints)) {
 	m_ttl = TTL;
 
 	m_numPoints = numPoints;
@@ -22,7 +27,7 @@ Particle::Particle(RenderTarget& target, int numPoints, Vector2i mouseClickPosit
 	for (int i = 0; i < 3; i++) RGB[i] = rand() % 256;
 	m_color2 = Color(RGB[0], RGB[1], RGB[2]);
 	float theta = ((float)rand() / RAND_MAX) * (pi / 2.0);
-	float dTheta = 2 * pi / (numPoints - 1);
+	float dTheta = 2 * pi / numPoints;
 	// from j to numPoints?
 	for (int j = 0; j < numPoints; j++) {
 		float dx, dy;
@@ -36,7 +41,7 @@ Particle::Particle(RenderTarget& target, int numPoints, Vector2i mouseClickPosit
 	}
 }
 void Particle::draw(RenderTarget& target, RenderStates states) const {
-	VertexArray lines(TriangleFan, m_numPoints + 1);
+	VertexArray lines(TriangleFan, m_numPoints + 2);
 	lines[0].position = m_centerCoordinate;
 	lines[0].color = m_color1;
 
@@ -44,6 +49,8 @@ void Particle::draw(RenderTarget& target, RenderStates states) const {
 		lines[j].position = getVertexPosition(j - 1);
 		lines[j].color = m_color2;
 	}
+	// Close the fan using the exact first vertex, not a second random radius.
+	lines[m_numPoints + 1] = lines[1];
 	target.draw(lines, states);
 	
 }
