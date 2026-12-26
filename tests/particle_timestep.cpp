@@ -66,5 +66,24 @@ int main(int argc, char**) {
     require(particles.empty(), "all particles should expire");
     advanceParticles(particles, 1.0f);
     require(particles.empty(), "empty simulation update");
+    for (int count : {0, 1, 2, -1}) {
+        bool rejected = false;
+        try { Particle invalid(target, count, {640, 640}); }
+        catch (const std::invalid_argument&) { rejected = true; }
+        require(rejected, "invalid polygon point count must be rejected");
+    }
+    for (int count : {3, 4, 25}) {
+        std::srand(19);
+        Particle polygon(target, count, {640, 640});
+        const auto center = polygon.getCenter();
+        for (int i = 0; i < count; ++i) {
+            auto a = polygon.getVertexPosition(i) - center;
+            auto b = polygon.getVertexPosition((i + 1) % count) - center;
+            double angle = std::atan2(double(a.x) * b.y - double(a.y) * b.x,
+                                      double(a.x) * b.x + double(a.y) * b.y);
+            require(std::abs(angle - 2.0 * std::acos(-1.0) / count) < 1e-5,
+                    "perimeter points must be distinct and evenly spaced by angle");
+        }
+    }
     std::cout << "Particle timestep regressions passed\n";
 }

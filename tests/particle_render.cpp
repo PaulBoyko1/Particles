@@ -39,5 +39,15 @@ int main() {
     require(mismatch < drawn / 20, "resize must preserve geometry and translate center");
     const auto mapped = second.mapCoordsToPixel(particle.getCenter());
     require(std::abs(mapped.x - 330) <= 1 && std::abs(mapped.y - 230) <= 1, "resized mapping");
+    std::srand(9);
+    Particle triangle(first, 3, {200, 120});
+    const auto triangleImage = render(first, triangle);
+    const auto center = triangle.getCenter();
+    const auto a = triangle.getVertexPosition(0);
+    const auto b = triangle.getVertexPosition(2);
+    const auto interior = (center + a + b) / 3.0f;
+    const auto point = first.mapCoordsToPixel(interior);
+    require(triangleImage.getPixel(point.x, point.y) != sf::Color::Black,
+            "final perimeter sector must be drawn");
     std::cout << "Render resize regression passed; drawn pixels " << drawn << ", mismatches " << mismatch << '\n';
 }
