@@ -41,5 +41,7 @@ if(BUILD_TESTING)
     target_link_libraries(particle_render_tests PRIVATE particle_core)
     copy_sfml_runtime(particle_render_tests)
     add_test(NAME particle_render COMMAND particle_render_tests)
-    set_tests_properties(particle_render PROPERTIES LABELS graphical)
+    add_test(NAME frame_pacing COMMAND ${CMAKE_COMMAND} -DPROGRAM=$<TARGET_FILE:program>
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/frame_pacing.cmake)
+    set_tests_properties(particle_render frame_pacing PROPERTIES LABELS graphical)
 endif()
