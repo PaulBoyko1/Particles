@@ -1,1 +1,30 @@
 # Particles
+
+A C++17/SFML 2 particle simulator. Left-click to spawn particles; Escape or close the window to exit.
+
+## Build on Linux
+
+Install your distribution's SFML 2 development package (e.g. `libsfml-dev` on Ubuntu), then:
+
+```sh
+make
+make check
+./program
+```
+
+Run `xvfb-run -a make check-render` for the graphical geometry regression on a headless Linux machine.
+
+## Build on Windows
+
+Install Visual Studio 2022 with Desktop development with C++, and CMake. Download and extract the official [SFML 2.6.2 Visual C++ 17 (2022) 64-bit SDK](https://github.com/SFML/SFML/releases/download/2.6.2/SFML-2.6.2-windows-vc17-64-bit.zip).
+
+From PowerShell in the repository folder, replace the example path with your extracted SDK:
+
+```powershell
+cmake -S . -B build -A x64 "-DSFML_DIR=C:/Libraries/SFML-2.6.2/lib/cmake/SFML"
+cmake --build build --config Release
+ctest --test-dir build -C Release --output-on-failure
+.\build\Release\program.exe
+```
+
+The CMake build copies the needed SFML runtime DLLs beside the executables. The graphical tests need a desktop session (or a virtual X display on Linux).
