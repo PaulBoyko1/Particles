@@ -21,3 +21,28 @@ jobs:
         run: xvfb-run -a -s '-screen 0 1024x768x24' bash tests/window_smoke.sh
       - name: Verify particle geometry after target resize
         run: xvfb-run -a make check-render CXXFLAGS="-std=c++17 -Wall -Wextra -Werror"
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get pinned SFML 2.6.2 Visual C++ x64 SDK
+        shell: pwsh
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'SFML-2.6.2-windows-vc17-64-bit.zip'
+          Invoke-WebRequest -Uri 'https://www.sfml-dev.org/files/SFML-2.6.2-windows-vc17-64-bit.zip' -OutFile $archive
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $archive).Hash.ToLowerInvariant()
+          if ($hash -ne 'f5995724604d74d06efe89544315d11ac2d3c2d348854c6be55a7a11fb7ecad8') { throw 'SFML SDK hash mismatch' }
+          Expand-Archive -LiteralPath $archive -DestinationPath $env:RUNNER_TEMP
+          "SFML_ROOT=$(Join-Path $env:RUNNER_TEMP 'SFML-2.6.2')" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Configure and build native x64 Release
+        shell: pwsh
+        run: |
+          cmake -S . -B build -A x64 "-DSFML_DIR=$env:SFML_ROOT/lib/cmake/SFML"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --build build --config Release --parallel 2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Run deterministic and render tests
+        run: ctest --test-dir build -C Release --output-on-failure
+      - name: Exercise native window controls
+        shell: pwsh
+        run: ./tests/window_smoke.ps1 -Program ./build/Release/program.exe
