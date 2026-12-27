@@ -8,23 +8,28 @@ Engine::Engine() {
   VideoMode desktop = VideoMode::getDesktopMode();
   m_Window.create(desktop, "Click for particles!");
   m_Window.setView(particleView(m_Window.getSize()));
+  m_Window.setFramerateLimit(60);
 }
-void Engine::run() {
-  Clock clock;
-  Time dt;
-  float sec;
+void Engine::run(std::size_t maxFrames) {
 
   cout << "Starting Particle unit tests..." << endl;
   Particle p(m_Window, 4, { (int)m_Window.getSize().x / 2, (int)m_Window.getSize().y / 2 });
   p.unitTests();
   cout << "Unit tests complete.  Starting engine..." << endl;
+  Clock frameClock;
+  Clock elapsedClock;
+  std::size_t renderedFrames = 0;
   while (m_Window.isOpen()) {
-    dt = clock.restart();
-    sec = dt.asSeconds();
+    const float sec = frameClock.restart().asSeconds();
     input();
     if (!m_Window.isOpen()) break;
     update(sec);
     draw();
+    if (maxFrames != 0 && ++renderedFrames >= maxFrames) {
+      cout << "Rendered " << renderedFrames << " frames in "
+           << elapsedClock.getElapsedTime().asSeconds() << " seconds" << endl;
+      m_Window.close();
+    }
   }
 }
 void Engine::input() {

@@ -1,5 +1,6 @@
 #pragma once
 #include <SFML/Graphics.hpp>
+#include <cstddef>
 #include "Particle.h"
 using namespace sf;
 using namespace std;
@@ -18,5 +19,5 @@ public:
   // The Engine constructor
   Engine();
   // Run will call all the private functions
-  void run();
+  void run(std::size_t maxFrames = 0);
 };

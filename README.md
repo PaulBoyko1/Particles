@@ -28,3 +28,5 @@ ctest --test-dir build -C Release --output-on-failure
 ```
 
 The CMake build copies the needed SFML runtime DLLs beside the executables. The graphical tests need a desktop session (or a virtual X display on Linux).
+
+The application targets 60 frames per second to avoid an unrestricted render loop. For an automated, bounded run, pass `--frames 90`; it exits after those frames and prints the measured elapsed time.
