@@ -21,4 +21,15 @@ int main() {
     const auto count = allocations;
     std::cout << "Allocation count during 6000 particle updates: " << count << '\n';
     if (count != 0) throw std::runtime_error("particle update allocated memory");
+    std::vector<sf::Vertex> vertices;
+    for (const auto& p : particles) p.appendTriangles(vertices);
+    if (vertices.size() != 15000) throw std::runtime_error("unexpected scene triangle count");
+    allocations = 0;
+    for (int n = 0; n < 60; ++n) {
+        vertices.clear();
+        for (const auto& p : particles) p.appendTriangles(vertices);
+    }
+    const auto stagingCount = allocations;
+    std::cout << "Allocations to rebuild warmed scene geometry 60 times: " << stagingCount << '\n';
+    if (stagingCount != 0) throw std::runtime_error("scene staging allocated after warmup");
 }

@@ -59,9 +59,12 @@ void Engine::update(float dtAsSeconds) {
 }
 void Engine::draw() {
   m_Window.clear();
-  for (const auto& particle : m_particles)
-  {
-       m_Window.draw(particle);
+  m_drawVertices.clear();
+  for (const auto& particle : m_particles) {
+    particle.appendTriangles(m_drawVertices);
+  }
+  if (!m_drawVertices.empty()) {
+    m_Window.draw(m_drawVertices.data(), m_drawVertices.size(), sf::Triangles);
   }
   m_Window.display();
 }
