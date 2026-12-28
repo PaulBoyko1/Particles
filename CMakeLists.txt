@@ -37,6 +37,11 @@ if(BUILD_TESTING)
     copy_sfml_runtime(particle_timestep_tests)
     add_test(NAME particle_timestep COMMAND particle_timestep_tests)
 
+    add_executable(particle_allocation_tests tests/particle_allocation.cpp tests/allocation_counter.cpp)
+    target_link_libraries(particle_allocation_tests PRIVATE particle_core)
+    copy_sfml_runtime(particle_allocation_tests)
+    add_test(NAME particle_allocation COMMAND particle_allocation_tests)
+
     add_executable(particle_render_tests tests/particle_render.cpp)
     target_link_libraries(particle_render_tests PRIVATE particle_core)
     copy_sfml_runtime(particle_render_tests)

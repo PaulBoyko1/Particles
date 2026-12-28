@@ -85,5 +85,25 @@ int main(int argc, char**) {
                     "perimeter points must be distinct and evenly spaced by angle");
         }
     }
+    // Reference the original matrix composition around a nonzero center.
+    std::srand(81);
+    const float omega = static_cast<float>(std::rand()) / RAND_MAX * std::acos(-1.0);
+    std::srand(81);
+    Particle affine(target, 50, {400, 700});
+    const auto oldCenter = affine.getCenter();
+    std::vector<sf::Vector2f> oldVertices;
+    for (int i = 0; i < 50; ++i) oldVertices.push_back(affine.getVertexPosition(i));
+    constexpr float dt = 0.25f;
+    affine.update(dt);
+    const auto newCenter = affine.getCenter();
+    const double scale = std::pow(SCALE, dt * 60.0);
+    const double angle = dt * omega;
+    for (int i = 0; i < 50; ++i) {
+        const auto v = oldVertices[i] - oldCenter;
+        const sf::Vector2f expected(
+            newCenter.x + scale * (std::cos(angle) * v.x - std::sin(angle) * v.y),
+            newCenter.y + scale * (std::sin(angle) * v.x + std::cos(angle) * v.y));
+        require(distance(affine.getVertexPosition(i), expected) < 0.0005f, "affine motion geometry");
+    }
     std::cout << "Particle timestep regressions passed\n";
 }
