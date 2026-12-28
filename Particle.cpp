@@ -58,14 +58,26 @@ void Particle::update(float dt) {
 	if (!std::isfinite(dt) || dt <= 0.0f || m_ttl <= 0.0f) return;
 	dt = std::min(dt, m_ttl);
 	m_ttl -= dt;
-	rotate(dt * m_radiansPerSec);
-	// Retain the original shrink factor at 60 frames per second.
-	scale(std::pow(SCALE, dt * 60.0));
+	// Compose the rotation, shrink and translation into one affine pass.
+	// This avoids allocating intermediate matrices on every frame.
+	const double angle = dt * m_radiansPerSec;
+	const double growth = std::pow(SCALE, dt * 60.0);
+	const double c = growth * std::cos(angle);
+	const double s = growth * std::sin(angle);
 	// Integrate constant acceleration using the initial vertical velocity.
 	const double dx = m_vx * dt;
 	const double dy = m_vy * dt - 0.5 * G * dt * dt;
+	const double cx = m_centerCoordinate.x;
+	const double cy = m_centerCoordinate.y;
+	for (int j = 0; j < m_numPoints; ++j) {
+		const double x = m_A(0, j) - cx;
+		const double y = m_A(1, j) - cy;
+		m_A(0, j) = c * x - s * y + cx + dx;
+		m_A(1, j) = s * x + c * y + cy + dy;
+	}
 	m_vy -= G * dt;
-	translate(dx, dy);
+	m_centerCoordinate.x += dx;
+	m_centerCoordinate.y += dy;
 }
 void Particle::translate(double xShift, double yShift) {
 	TranslationMatrix T(xShift, yShift, m_numPoints);
