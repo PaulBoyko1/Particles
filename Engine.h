@@ -11,6 +11,8 @@ private:
   RenderWindow m_Window;
   //vector for Particles
   vector<Particle> m_particles;
+  // Retain capacity between frames; all particles share one triangle draw.
+  std::vector<sf::Vertex> m_drawVertices;
   // Private functions for internal use only
   void input();
   void update(float dtAsSeconds);

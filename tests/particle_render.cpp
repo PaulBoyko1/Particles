@@ -49,5 +49,30 @@ int main() {
     const auto point = first.mapCoordsToPixel(interior);
     require(triangleImage.getPixel(point.x, point.y) != sf::Color::Black,
             "final perimeter sector must be drawn");
+    // Compare a single scene batch against individual fans, including overlap.
+    std::srand(12);
+    Particle overlap(first, 17, {215, 120});
+    first.clear(sf::Color::Black);
+    first.draw(triangle);
+    first.draw(overlap);
+    first.display();
+    const auto separate = first.getTexture().copyToImage();
+    std::vector<sf::Vertex> batch;
+    triangle.appendTriangles(batch);
+    overlap.appendTriangles(batch);
+    require(batch.size() == 60, "batch must have one triangle per perimeter vertex");
+    first.clear(sf::Color::Black);
+    first.draw(batch.data(), batch.size(), sf::Triangles);
+    first.display();
+    const auto combined = first.getTexture().copyToImage();
+    unsigned different = 0;
+    for (unsigned y = 0; y < 240; ++y)
+        for (unsigned x = 0; x < 400; ++x) {
+            const auto a = separate.getPixel(x, y);
+            const auto b = combined.getPixel(x, y);
+            if (std::abs(int(a.r) - int(b.r)) > 3 || std::abs(int(a.g) - int(b.g)) > 3 ||
+                std::abs(int(a.b) - int(b.b)) > 3) ++different;
+        }
+    require(different < 10, "batched scene must match ordered particle fans");
     std::cout << "Render resize regression passed; drawn pixels " << drawn << ", mismatches " << mismatch << '\n';
 }

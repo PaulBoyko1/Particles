@@ -1,5 +1,6 @@
 #pragma once
 #include "Matrices.h"
+#include <vector>
 #include <SFML/Graphics.hpp>
 const float G = 1000; //Gravity
 const float TTL = 5.0; //Time To Live
@@ -12,6 +13,8 @@ public:
   Particle(RenderTarget& target, int numPoints, Vector2i mouseClickPosition);
   // Draw using the target's current Cartesian particle view.
   virtual void draw(RenderTarget& target, RenderStates states) const override;
+  // Append independent triangles to a reusable scene buffer, in fan order.
+  void appendTriangles(std::vector<sf::Vertex>& vertices) const;
   void update(float dt);
   float getTTL() const { return m_ttl; }
   Vector2f getCenter() const { return m_centerCoordinate; }

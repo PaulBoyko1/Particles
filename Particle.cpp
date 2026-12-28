@@ -54,6 +54,14 @@ void Particle::draw(RenderTarget& target, RenderStates states) const {
 	target.draw(lines, states);
 	
 }
+void Particle::appendTriangles(std::vector<sf::Vertex>& vertices) const {
+    const sf::Vertex center(m_centerCoordinate, m_color1);
+    for (int j = 0; j < m_numPoints; ++j) {
+        vertices.push_back(center);
+        vertices.emplace_back(getVertexPosition(j), m_color2);
+        vertices.emplace_back(getVertexPosition((j + 1) % m_numPoints), m_color2);
+    }
+}
 void Particle::update(float dt) {
 	if (!std::isfinite(dt) || dt <= 0.0f || m_ttl <= 0.0f) return;
 	dt = std::min(dt, m_ttl);
