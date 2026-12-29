@@ -1,6 +1,6 @@
 # Particles
 
-A C++17/SFML 2 particle simulator. Left-click to spawn particles; Escape or close the window to exit.
+A C++17/SFML 2 particle simulator. Left-click to spawn particles; Escape or close the window to exit. A burst creates up to five particles, with a 2,000-live-particle limit to bound scene resource use. Expiration frees capacity for later bursts.
 
 ## Build on Linux
 
