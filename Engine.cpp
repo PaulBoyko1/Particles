@@ -45,11 +45,7 @@ void Engine::input() {
     }
     if (event.type == Event::MouseButtonPressed) {
       if (event.mouseButton.button == Mouse::Left) {
-        for (int i = 0; i < 5; i++) {
-          int r = (rand() % 26) + 25;
-          Particle p(m_Window, r, Vector2i(event.mouseButton.x, event.mouseButton.y));
-          m_particles.push_back(p);
-        }
+        spawnParticleBurst(m_particles, m_Window, {event.mouseButton.x, event.mouseButton.y});
       }
     }
   }

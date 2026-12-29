@@ -2,6 +2,8 @@
 
 #include "Particle.h"
 #include <algorithm>
+#include <cstddef>
+#include <cstdlib>
 #include <vector>
 
 // Advance live particles and remove those that have reached the end of their
@@ -12,4 +14,20 @@ inline void advanceParticles(std::vector<Particle>& particles, float dt) {
     }
     particles.erase(std::remove_if(particles.begin(), particles.end(),
         [](const Particle& p) { return p.getTTL() <= 0.0f; }), particles.end());
+}
+
+inline constexpr std::size_t maxLiveParticles = 2000;
+inline constexpr std::size_t particlesPerBurst = 5;
+
+// Preserve existing particles when full. A burst may be partial near capacity.
+inline std::size_t spawnParticleBurst(std::vector<Particle>& particles,
+                                      sf::RenderTarget& target, sf::Vector2i position,
+                                      std::size_t limit = maxLiveParticles) {
+    if (particles.size() >= limit) return 0;
+    const auto count = std::min(particlesPerBurst, limit - particles.size());
+    for (std::size_t i = 0; i < count; ++i) {
+        const int points = (std::rand() % 26) + 25;
+        particles.emplace_back(target, points, position);
+    }
+    return count;
 }

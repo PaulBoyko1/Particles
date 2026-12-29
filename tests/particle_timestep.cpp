@@ -105,5 +105,24 @@ int main(int argc, char**) {
             newCenter.y + scale * (std::sin(angle) * v.x + std::cos(angle) * v.y));
         require(distance(affine.getVertexPosition(i), expected) < 0.0005f, "affine motion geometry");
     }
+    std::vector<Particle> bursts;
+    const sf::Vector2i click{400, 700};
+    require(spawnParticleBurst(bursts, target, click, 0) == 0 && bursts.empty(), "zero burst capacity");
+    require(spawnParticleBurst(bursts, target, click, 12) == 5, "ordinary burst");
+    require(spawnParticleBurst(bursts, target, click, 12) == 5, "second burst");
+    require(spawnParticleBurst(bursts, target, click, 12) == 2 && bursts.size() == 12, "partial burst at capacity");
+    std::srand(987);
+    const int nextRandom = std::rand();
+    std::srand(987);
+    require(spawnParticleBurst(bursts, target, click, 12) == 0, "full scene rejects burst");
+    require(spawnParticleBurst(bursts, target, click, 10) == 0, "lower limit must not underflow");
+    require(std::rand() == nextRandom, "rejected bursts must consume no randomness");
+    advanceParticles(bursts, TTL);
+    require(bursts.empty(), "expired particles free capacity");
+    require(spawnParticleBurst(bursts, target, click, 12) == 5, "spawn after expiry");
+    bursts.clear();
+    for (std::size_t i = 0; i < maxLiveParticles / particlesPerBurst + 10; ++i)
+        spawnParticleBurst(bursts, target, click);
+    require(bursts.size() == maxLiveParticles, "repeated clicks must respect default live limit");
     std::cout << "Particle timestep regressions passed\n";
 }
