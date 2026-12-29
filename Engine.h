@@ -13,6 +13,8 @@ private:
   vector<Particle> m_particles;
   // Retain capacity between frames; all particles share one triangle draw.
   std::vector<sf::Vertex> m_drawVertices;
+  bool m_paused = false;
+  bool m_skipUpdate = false;
   // Private functions for internal use only
   void input();
   void update(float dtAsSeconds);

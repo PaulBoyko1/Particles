@@ -8,7 +8,8 @@
 
 // Advance live particles and remove those that have reached the end of their
 // lifetime before the next draw, while preserving the order of survivors.
-inline void advanceParticles(std::vector<Particle>& particles, float dt) {
+inline void advanceParticles(std::vector<Particle>& particles, float dt, bool paused = false) {
+    if (paused) return;
     for (auto& particle : particles) {
         if (particle.getTTL() > 0.0f) particle.update(dt);
     }
