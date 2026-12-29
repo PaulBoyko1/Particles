@@ -124,5 +124,17 @@ int main(int argc, char**) {
     for (std::size_t i = 0; i < maxLiveParticles / particlesPerBurst + 10; ++i)
         spawnParticleBurst(bursts, target, click);
     require(bursts.size() == maxLiveParticles, "repeated clicks must respect default live limit");
+    bursts.clear();
+    spawnParticleBurst(bursts, target, click);
+    const auto pausedCenter = bursts.front().getCenter();
+    const auto pausedVertex = bursts.front().getVertexPosition(0);
+    advanceParticles(bursts, 10.0f, true);
+    require(bursts.size() == 5 && bursts.front().getTTL() == TTL, "paused lifetime must not expire");
+    require(distance(bursts.front().getCenter(), pausedCenter) == 0 &&
+            distance(bursts.front().getVertexPosition(0), pausedVertex) == 0, "paused geometry must not change");
+    advanceParticles(bursts, 0.5f, false);
+    require(bursts.front().getTTL() == TTL - 0.5f, "resume advances only current elapsed time");
+    advanceParticles(bursts, 1.0f, true);
+    require(bursts.front().getTTL() == TTL - 0.5f, "subsequent pause");
     std::cout << "Particle timestep regressions passed\n";
 }

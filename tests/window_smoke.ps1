@@ -14,6 +14,19 @@ public static class ParticleWindow {
 }
 '@
 
+function Wait-ControlMarker([string]$Path, [string]$Marker) {
+    $deadline = (Get-Date).AddSeconds(5)
+    while ((Get-Date) -lt $deadline) {
+        if (Select-String -LiteralPath $Path -SimpleMatch $Marker -Quiet) { return }
+        Start-Sleep -Milliseconds 100
+    }
+    throw "Missing control marker: $Marker"
+}
+function Send-ControlKey([IntPtr]$Handle, [int]$Key) {
+    if (-not [ParticleWindow]::PostMessage($Handle, 0x0100, [IntPtr]$Key, [IntPtr]1)) { throw "Key down failed" }
+    if (-not [ParticleWindow]::PostMessage($Handle, 0x0101, [IntPtr]$Key, [IntPtr]0xC0000001)) { throw "Key up failed" }
+}
+
 $exe = (Resolve-Path -LiteralPath $Program).Path
 foreach ($method in @('Escape', 'Close')) {
     $stdout = Join-Path $env:TEMP ("particles-" + [Guid]::NewGuid().ToString() + ".log")
@@ -35,7 +48,15 @@ foreach ($method in @('Escape', 'Close')) {
             Start-Sleep -Milliseconds 100
         }
         if ($handle -eq [IntPtr]::Zero) { throw 'Verified particle window or startup marker did not appear' }
+        Send-ControlKey $handle 32
+        Wait-ControlMarker $stdout "Simulation paused"
         $position = [IntPtr](160 + (160 -shl 16))
+        if (-not [ParticleWindow]::PostMessage($handle, 0x0201, [IntPtr]1, $position)) { throw 'Mouse down failed' }
+        if (-not [ParticleWindow]::PostMessage($handle, 0x0202, [IntPtr]::Zero, $position)) { throw 'Mouse up failed' }
+        Send-ControlKey $handle 67
+        Wait-ControlMarker $stdout "Cleared 5 particles"
+        Send-ControlKey $handle 32
+        Wait-ControlMarker $stdout "Simulation resumed"
         if (-not [ParticleWindow]::PostMessage($handle, 0x0201, [IntPtr]1, $position)) { throw 'Mouse down failed' }
         if (-not [ParticleWindow]::PostMessage($handle, 0x0202, [IntPtr]::Zero, $position)) { throw 'Mouse up failed' }
         Start-Sleep -Milliseconds 300

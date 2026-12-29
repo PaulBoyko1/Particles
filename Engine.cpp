@@ -9,6 +9,7 @@ Engine::Engine() {
   m_Window.create(desktop, "Click for particles!");
   m_Window.setView(particleView(m_Window.getSize()));
   m_Window.setFramerateLimit(60);
+  m_Window.setKeyRepeatEnabled(false);
 }
 void Engine::run(std::size_t maxFrames) {
 
@@ -23,7 +24,9 @@ void Engine::run(std::size_t maxFrames) {
     const float sec = frameClock.restart().asSeconds();
     input();
     if (!m_Window.isOpen()) break;
-    update(sec);
+    // A pause/resume event occurs after the clock sample; skip that transition interval.
+    if (!m_skipUpdate) update(sec);
+    m_skipUpdate = false;
     draw();
     if (maxFrames != 0 && ++renderedFrames >= maxFrames) {
       cout << "Rendered " << renderedFrames << " frames in "
@@ -40,6 +43,15 @@ void Engine::input() {
       m_Window.close();
       return;
     }
+    if (event.type == Event::KeyPressed && event.key.code == Keyboard::Space) {
+      m_paused = !m_paused;
+      m_skipUpdate = true;
+      cout << (m_paused ? "Simulation paused" : "Simulation resumed") << endl;
+    }
+    if (event.type == Event::KeyPressed && event.key.code == Keyboard::C) {
+      cout << "Cleared " << m_particles.size() << " particles" << endl;
+      m_particles.clear();
+    }
     if (event.type == Event::Resized && event.size.width && event.size.height) {
       m_Window.setView(particleView({event.size.width, event.size.height}));
     }
@@ -51,7 +63,7 @@ void Engine::input() {
   }
 }
 void Engine::update(float dtAsSeconds) {
-  advanceParticles(m_particles, dtAsSeconds);
+  advanceParticles(m_particles, dtAsSeconds, m_paused);
 }
 void Engine::draw() {
   m_Window.clear();
