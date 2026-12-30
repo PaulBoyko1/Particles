@@ -23,5 +23,5 @@ public:
   // The Engine constructor
   Engine();
   // Run will call all the private functions
-  void run(std::size_t maxFrames = 0);
+  void run(std::size_t maxFrames = 0, std::size_t initialParticles = 0);
 };

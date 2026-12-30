@@ -11,15 +11,28 @@ Engine::Engine() {
   m_Window.setFramerateLimit(60);
   m_Window.setKeyRepeatEnabled(false);
 }
-void Engine::run(std::size_t maxFrames) {
+void Engine::run(std::size_t maxFrames, std::size_t initialParticles) {
 
   cout << "Starting Particle unit tests..." << endl;
   Particle p(m_Window, 4, { (int)m_Window.getSize().x / 2, (int)m_Window.getSize().y / 2 });
   p.unitTests();
   cout << "Unit tests complete.  Starting engine..." << endl;
+  if (initialParticles != 0) {
+    // Spread deterministic startup bursts across the view, not one hotspot.
+    const auto size = m_Window.getSize();
+    const auto target = std::min(initialParticles, maxLiveParticles);
+    for (std::size_t burst = 0; m_particles.size() < target; ++burst) {
+      const sf::Vector2i position(
+          static_cast<int>((burst % 8 + 1) * size.x / 9),
+          static_cast<int>((burst / 8 % 6 + 1) * size.y / 7));
+      spawnParticleBurst(m_particles, m_Window, position, target);
+    }
+    cout << "Initial particles: " << m_particles.size() << endl;
+  }
   Clock frameClock;
   Clock elapsedClock;
   std::size_t renderedFrames = 0;
+  std::size_t peakVertices = 0;
   while (m_Window.isOpen()) {
     const float sec = frameClock.restart().asSeconds();
     input();
@@ -28,9 +41,11 @@ void Engine::run(std::size_t maxFrames) {
     if (!m_skipUpdate) update(sec);
     m_skipUpdate = false;
     draw();
+    if (maxFrames != 0) peakVertices = std::max(peakVertices, m_drawVertices.size());
     if (maxFrames != 0 && ++renderedFrames >= maxFrames) {
       cout << "Rendered " << renderedFrames << " frames in "
            << elapsedClock.getElapsedTime().asSeconds() << " seconds" << endl;
+      cout << "Peak scene vertices: " << peakVertices << endl;
       m_Window.close();
     }
   }
