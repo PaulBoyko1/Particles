@@ -136,5 +136,26 @@ int main(int argc, char**) {
     require(bursts.front().getTTL() == TTL - 0.5f, "resume advances only current elapsed time");
     advanceParticles(bursts, 1.0f, true);
     require(bursts.front().getTTL() == TTL - 0.5f, "subsequent pause");
+    // A long interval (e.g. window drag or scheduler stall) precedes
+    // the next click. Existing particles expire; new ones begin at full TTL.
+    bursts.clear();
+    spawnParticleBurst(bursts, target, click);
+    advanceSceneFrame(bursts, 10.0f, false, [&] {
+        require(bursts.empty(), "expired prior particles must free capacity before click");
+        spawnParticleBurst(bursts, target, click);
+    });
+    require(bursts.size() == 5 && bursts.front().getTTL() == TTL,
+            "new burst must not inherit prior frame time");
+    const auto frameCenter = bursts.front().getCenter();
+    bool paused = true;
+    advanceSceneFrame(bursts, 5.0f, paused, [&] { paused = false; });
+    require(bursts.front().getTTL() == TTL &&
+            distance(bursts.front().getCenter(), frameCenter) == 0,
+            "resume event must not apply the preceding paused interval");
+    advanceSceneFrame(bursts, 0.5f, paused, [&] { paused = true; });
+    require(bursts.front().getTTL() == TTL - 0.5f,
+            "pause event must retain elapsed running time");
+    advanceSceneFrame(bursts, 5.0f, paused, [&] {});
+    require(bursts.front().getTTL() == TTL - 0.5f, "paused next frame remains frozen");
     std::cout << "Particle timestep regressions passed\n";
 }
