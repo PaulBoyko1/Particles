@@ -32,3 +32,13 @@ inline std::size_t spawnParticleBurst(std::vector<Particle>& particles,
     }
     return count;
 }
+
+// The elapsed interval belongs to particles and pause state that existed
+// before polling the next frame's input. Newly spawned particles must not
+// age for time that passed before their click.
+template <typename PollInput>
+inline void advanceSceneFrame(std::vector<Particle>& particles, float elapsed,
+                              bool wasPaused, PollInput pollInput) {
+    advanceParticles(particles, elapsed, wasPaused);
+    pollInput();
+}

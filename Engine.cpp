@@ -35,11 +35,8 @@ void Engine::run(std::size_t maxFrames, std::size_t initialParticles) {
   std::size_t peakVertices = 0;
   while (m_Window.isOpen()) {
     const float sec = frameClock.restart().asSeconds();
-    input();
+    advanceSceneFrame(m_particles, sec, m_paused, [this] { input(); });
     if (!m_Window.isOpen()) break;
-    // A pause/resume event occurs after the clock sample; skip that transition interval.
-    if (!m_skipUpdate) update(sec);
-    m_skipUpdate = false;
     draw();
     if (maxFrames != 0) peakVertices = std::max(peakVertices, m_drawVertices.size());
     if (maxFrames != 0 && ++renderedFrames >= maxFrames) {
@@ -60,7 +57,6 @@ void Engine::input() {
     }
     if (event.type == Event::KeyPressed && event.key.code == Keyboard::Space) {
       m_paused = !m_paused;
-      m_skipUpdate = true;
       cout << (m_paused ? "Simulation paused" : "Simulation resumed") << endl;
     }
     if (event.type == Event::KeyPressed && event.key.code == Keyboard::C) {
@@ -76,9 +72,6 @@ void Engine::input() {
       }
     }
   }
-}
-void Engine::update(float dtAsSeconds) {
-  advanceParticles(m_particles, dtAsSeconds, m_paused);
 }
 void Engine::draw() {
   m_Window.clear();
