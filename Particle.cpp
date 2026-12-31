@@ -54,6 +54,22 @@ void Particle::draw(RenderTarget& target, RenderStates states) const {
 	target.draw(lines, states);
 	
 }
+bool Particle::intersects(const sf::FloatRect& bounds) const {
+    // Most visible particles have their center inside the view.
+    if (bounds.contains(m_centerCoordinate)) return true;
+    float minX = m_centerCoordinate.x, maxX = minX;
+    float minY = m_centerCoordinate.y, maxY = minY;
+    for (int j = 0; j < m_numPoints; ++j) {
+        const auto vertex = getVertexPosition(j);
+        minX = std::min(minX, vertex.x);
+        maxX = std::max(maxX, vertex.x);
+        minY = std::min(minY, vertex.y);
+        maxY = std::max(maxY, vertex.y);
+    }
+    // Conservative inclusive bounds: keep partial and touching particles.
+    return maxX >= bounds.left && minX <= bounds.left + bounds.width &&
+           maxY >= bounds.top && minY <= bounds.top + bounds.height;
+}
 void Particle::appendTriangles(std::vector<sf::Vertex>& vertices) const {
     const sf::Vertex center(m_centerCoordinate, m_color1);
     for (int j = 0; j < m_numPoints; ++j) {

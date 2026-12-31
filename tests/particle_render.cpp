@@ -1,5 +1,6 @@
 #include "Particle.h"
 #include "ParticleCoordinates.h"
+#include "ParticleSimulation.h"
 #include <cstdlib>
 #include <cmath>
 #include <iostream>
@@ -74,5 +75,30 @@ int main() {
                 std::abs(int(a.b) - int(b.b)) > 3) ++different;
         }
     require(different < 10, "batched scene must match ordered particle fans");
+    std::vector<Particle> scene;
+    scene.emplace_back(first, 25, sf::Vector2i{200, 120});
+    scene.emplace_back(first, 25, sf::Vector2i{-2, 120});
+    scene.emplace_back(first, 25, sf::Vector2i{485, 120});
+    scene.emplace_back(first, 25, sf::Vector2i{1500, 1200});
+    for (auto* target : {&first, &second}) {
+        target->clear(sf::Color::Black);
+        for (const auto& part : scene) target->draw(part);
+        target->display();
+        const auto uncull = target->getTexture().copyToImage();
+        buildVisibleScene(scene, particleViewBounds(target->getView()), batch);
+        require(batch.size() == (target == &first ? 150u : 225u), "visible scene vertex count");
+        target->clear(sf::Color::Black);
+        target->draw(batch.data(), batch.size(), sf::Triangles);
+        target->display();
+        const auto culled = target->getTexture().copyToImage();
+        unsigned mismatches = 0;
+        for (unsigned y = 0; y < target->getSize().y; ++y)
+            for (unsigned x = 0; x < target->getSize().x; ++x) {
+                const auto a = uncull.getPixel(x, y), b = culled.getPixel(x, y);
+                if (std::abs(int(a.r) - int(b.r)) > 3 || std::abs(int(a.g) - int(b.g)) > 3 ||
+                    std::abs(int(a.b) - int(b.b)) > 3) ++mismatches;
+            }
+        require(mismatches < 10, "culled rendering must preserve partial and resized geometry");
+    }
     std::cout << "Render resize regression passed; drawn pixels " << drawn << ", mismatches " << mismatch << '\n';
 }

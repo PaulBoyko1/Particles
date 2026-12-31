@@ -35,7 +35,7 @@ check: $(TEST_TARGET) $(PARTICLE_TEST_TARGET) $(ALLOCATION_TEST_TARGET)
 	./$(PARTICLE_TEST_TARGET)
 	./$(ALLOCATION_TEST_TARGET)
 
-$(RENDER_TEST_TARGET): tests/particle_render.cpp Particle.cpp Matrices.cpp Particle.h Matrices.h ParticleCoordinates.h
+$(RENDER_TEST_TARGET): tests/particle_render.cpp Particle.cpp Matrices.cpp Particle.h Matrices.h ParticleCoordinates.h ParticleSimulation.h
 	$(CXX) $(CXXFLAGS) -I. tests/particle_render.cpp Particle.cpp Matrices.cpp -o $@ $(LDFLAGS)
 
 check-render: $(RENDER_TEST_TARGET)
