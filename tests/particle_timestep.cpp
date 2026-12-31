@@ -18,10 +18,19 @@ public:
     sf::Vector2u getSize() const override { return {1280, 1280}; }
 };
 int main(int argc, char**) {
+    ParticleRandom reference(5489);
+    require(reference.next() == 3499211612u && reference.next() == 581869302u,
+            "standard mt19937 reference output");
+    reference.seed(42);
+    for (int i = 0; i < 1000; ++i) {
+        require(reference.below(26) < 26, "bounded random range");
+        const float value = reference.unit();
+        require(value >= 0 && value < 1, "unit random range");
+    }
     FixedSizeTarget target;
-    std::srand(123);
+    particleRandom().seed(123);
     Particle coarse(target, 8, {640, 640});
-    std::srand(123);
+    particleRandom().seed(123);
     Particle fine(target, 8, {640, 640});
     if (argc == 1) {
         const auto before = coarse.getVertexPosition(0);
@@ -46,7 +55,7 @@ int main(int argc, char**) {
     coarse.update(1);
     require(distance(coarse.getCenter(), expired) == 0, "expired particle moved");
     std::vector<Particle> particles;
-    std::srand(42);
+    particleRandom().seed(42);
     for (int i = 0; i < 5; ++i) particles.emplace_back(target, 8, sf::Vector2i{640, 640});
     particles[0].update(4.5f);
     particles[1].update(3.0f);
@@ -74,7 +83,7 @@ int main(int argc, char**) {
         require(rejected, "invalid polygon point count must be rejected");
     }
     for (int count : {3, 4, 25}) {
-        std::srand(19);
+        particleRandom().seed(19);
         Particle polygon(target, count, {640, 640});
         const auto center = polygon.getCenter();
         for (int i = 0; i < count; ++i) {
@@ -87,9 +96,9 @@ int main(int argc, char**) {
         }
     }
     // Reference the original matrix composition around a nonzero center.
-    std::srand(81);
-    const float omega = static_cast<float>(std::rand()) / RAND_MAX * std::acos(-1.0);
-    std::srand(81);
+    particleRandom().seed(81);
+    const float omega = particleRandom().unit() * std::acos(-1.0);
+    particleRandom().seed(81);
     Particle affine(target, 50, {400, 700});
     const auto oldCenter = affine.getCenter();
     std::vector<sf::Vector2f> oldVertices;
@@ -112,12 +121,12 @@ int main(int argc, char**) {
     require(spawnParticleBurst(bursts, target, click, 12) == 5, "ordinary burst");
     require(spawnParticleBurst(bursts, target, click, 12) == 5, "second burst");
     require(spawnParticleBurst(bursts, target, click, 12) == 2 && bursts.size() == 12, "partial burst at capacity");
-    std::srand(987);
-    const int nextRandom = std::rand();
-    std::srand(987);
+    particleRandom().seed(987);
+    const auto nextRandom = particleRandom().next();
+    particleRandom().seed(987);
     require(spawnParticleBurst(bursts, target, click, 12) == 0, "full scene rejects burst");
     require(spawnParticleBurst(bursts, target, click, 10) == 0, "lower limit must not underflow");
-    require(std::rand() == nextRandom, "rejected bursts must consume no randomness");
+    require(particleRandom().next() == nextRandom, "rejected bursts must consume no randomness");
     advanceParticles(bursts, TTL);
     require(bursts.empty(), "expired particles free capacity");
     require(spawnParticleBurst(bursts, target, click, 12) == 5, "spawn after expiry");

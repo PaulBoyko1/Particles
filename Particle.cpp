@@ -1,8 +1,8 @@
 #include "Particle.h"
 #include "ParticleCoordinates.h"
+#include "ParticleRandom.h"
 #include <algorithm>
 #include <cmath>
-#include <cstdlib>
 #include <stdexcept>
 
 namespace {
@@ -17,22 +17,22 @@ Particle::Particle(RenderTarget& target, int numPoints, Vector2i mouseClickPosit
 	m_ttl = TTL;
 
 	m_numPoints = numPoints;
-	m_radiansPerSec = (float)rand() / RAND_MAX * pi;
+	m_radiansPerSec = particleRandom().unit() * pi;
 	m_centerCoordinate = target.mapPixelToCoords(mouseClickPosition, particleView(target.getSize()));
-	m_vx = (rand() % 401) + 100;
-	m_vy = (rand() % 401) + 100;
-	if (rand() % 2 != 0) m_vx *= -1;
+	m_vx = particleRandom().below(401) + 100;
+	m_vy = particleRandom().below(401) + 100;
+	if (particleRandom().below(2) != 0) m_vx *= -1;
 	m_color1 = Color::White;
 	Uint8 RGB[3];
-	for (int i = 0; i < 3; i++) RGB[i] = rand() % 256;
+	for (int i = 0; i < 3; i++) RGB[i] = particleRandom().below(256);
 	m_color2 = Color(RGB[0], RGB[1], RGB[2]);
-	float theta = ((float)rand() / RAND_MAX) * (pi / 2.0);
+	float theta = particleRandom().unit() * (pi / 2.0);
 	float dTheta = 2 * pi / numPoints;
 	// from j to numPoints?
 	for (int j = 0; j < numPoints; j++) {
 		float dx, dy;
 		int r;
-		r = (rand() % 61) + 20;
+		r = particleRandom().below(61) + 20;
 		dx = r * cos(theta);
 		dy = r * sin(theta);
 		m_A(0, j) = m_centerCoordinate.x + dx;

@@ -21,7 +21,7 @@ int main() {
     require(second.create(640, 480), "resized render texture");
     first.setView(particleView(first.getSize()));
     second.setView(particleView(second.getSize()));
-    std::srand(7);
+    particleRandom().seed(7);
     Particle particle(first, 32, {210, 110});
     require(particle.getCenter().x > 9.9f && particle.getCenter().x < 10.1f &&
             particle.getCenter().y > 9.9f && particle.getCenter().y < 10.1f, "click position conversion");
@@ -40,7 +40,7 @@ int main() {
     require(mismatch < drawn / 20, "resize must preserve geometry and translate center");
     const auto mapped = second.mapCoordsToPixel(particle.getCenter());
     require(std::abs(mapped.x - 330) <= 1 && std::abs(mapped.y - 230) <= 1, "resized mapping");
-    std::srand(9);
+    particleRandom().seed(9);
     Particle triangle(first, 3, {200, 120});
     const auto triangleImage = render(first, triangle);
     const auto center = triangle.getCenter();
@@ -51,7 +51,7 @@ int main() {
     require(triangleImage.getPixel(point.x, point.y) != sf::Color::Black,
             "final perimeter sector must be drawn");
     // Compare a single scene batch against individual fans, including overlap.
-    std::srand(12);
+    particleRandom().seed(12);
     Particle overlap(first, 17, {215, 120});
     first.clear(sf::Color::Black);
     first.draw(triangle);
