@@ -1,9 +1,9 @@
 #pragma once
 
 #include "Particle.h"
+#include "ParticleRandom.h"
 #include <algorithm>
 #include <cstddef>
-#include <cstdlib>
 #include <vector>
 
 // Advance live particles and remove those that have reached the end of their
@@ -27,7 +27,7 @@ inline std::size_t spawnParticleBurst(std::vector<Particle>& particles,
     if (particles.size() >= limit) return 0;
     const auto count = std::min(particlesPerBurst, limit - particles.size());
     for (std::size_t i = 0; i < count; ++i) {
-        const int points = (std::rand() % 26) + 25;
+        const int points = particleRandom().below(26) + 25;
         particles.emplace_back(target, points, position);
     }
     return count;

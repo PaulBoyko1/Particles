@@ -1,4 +1,5 @@
 #include "Particle.h"
+#include "ParticleRandom.h"
 #include <cstdlib>
 #include <iostream>
 #include <stdexcept>
@@ -11,7 +12,7 @@ public:
 };
 int main() {
     Target target;
-    std::srand(123);
+    particleRandom().seed(123);
     std::vector<Particle> particles;
     for (int i = 0; i < 100; ++i)
         particles.emplace_back(target, 50, sf::Vector2i(420 + i, 730 - i));

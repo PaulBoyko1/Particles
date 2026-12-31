@@ -32,3 +32,5 @@ The CMake build copies the needed SFML runtime DLLs beside the executables. The 
 The application targets 60 frames per second to avoid an unrestricted render loop. For an automated, bounded run, pass `--frames 90`; it exits after those frames and prints the measured elapsed time.
 
 Use `--frames 30 --particles 125` to exercise a populated scene rather than an empty loop. Startup bursts are spread across the window, and bounded runs report peak submitted scene vertices. `--particles` accepts 0–2,000 and can also seed an interactive run. Timing depends on the actual machine.
+
+Pass `--seed 42` to reproduce the random burst geometry and velocities. The generator uses a fixed 32-bit engine and explicit mappings across platforms; frame timing and rendered pixels can still vary by machine. The default seed is 1.
