@@ -13,6 +13,8 @@ public:
   Particle(RenderTarget& target, int numPoints, Vector2i mouseClickPosition);
   // Draw using the target's current Cartesian particle view.
   virtual void draw(RenderTarget& target, RenderStates states) const override;
+  // Conservative intersection with an axis-aligned world-space view.
+  bool intersects(const sf::FloatRect& bounds) const;
   // Append independent triangles to a reusable scene buffer, in fan order.
   void appendTriangles(std::vector<sf::Vertex>& vertices) const;
   void update(float dt);

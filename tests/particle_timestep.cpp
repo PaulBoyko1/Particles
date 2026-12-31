@@ -1,5 +1,6 @@
 #include "Particle.h"
 #include "ParticleSimulation.h"
+#include "ParticleCoordinates.h"
 #include <cmath>
 #include <cstdlib>
 #include <iostream>
@@ -157,5 +158,18 @@ int main(int argc, char**) {
             "pause event must retain elapsed running time");
     advanceSceneFrame(bursts, 5.0f, paused, [&] {});
     require(bursts.front().getTTL() == TTL - 0.5f, "paused next frame remains frozen");
+    std::vector<Particle> scene;
+    scene.emplace_back(target, 25, sf::Vector2i{640, 640});
+    scene.emplace_back(target, 25, sf::Vector2i{1282, 640});
+    scene.emplace_back(target, 25, sf::Vector2i{1400, 640});
+    scene.emplace_back(target, 25, sf::Vector2i{3000, 3000});
+    std::vector<sf::Vertex> visible;
+    const auto smallBounds = particleViewBounds(particleView({1280, 1280}));
+    buildVisibleScene(scene, smallBounds, visible);
+    require(visible.size() == 150, "only fully offscreen particles should be skipped");
+    const auto largerBounds = particleViewBounds(particleView({1600, 1280}));
+    buildVisibleScene(scene, largerBounds, visible);
+    require(visible.size() == 225, "resize restores previously offscreen particles");
+    require(scene.size() == 4 && scene.back().getTTL() == TTL, "culling must not affect simulation");
     std::cout << "Particle timestep regressions passed\n";
 }

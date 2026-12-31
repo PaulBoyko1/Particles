@@ -42,3 +42,11 @@ inline void advanceSceneFrame(std::vector<Particle>& particles, float elapsed,
     advanceParticles(particles, elapsed, wasPaused);
     pollInput();
 }
+
+inline void buildVisibleScene(const std::vector<Particle>& particles,
+                              const sf::FloatRect& bounds,
+                              std::vector<sf::Vertex>& vertices) {
+    vertices.clear();
+    for (const auto& particle : particles)
+        if (particle.intersects(bounds)) particle.appendTriangles(vertices);
+}

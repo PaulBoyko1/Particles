@@ -75,10 +75,7 @@ void Engine::input() {
 }
 void Engine::draw() {
   m_Window.clear();
-  m_drawVertices.clear();
-  for (const auto& particle : m_particles) {
-    particle.appendTriangles(m_drawVertices);
-  }
+  buildVisibleScene(m_particles, particleViewBounds(m_Window.getView()), m_drawVertices);
   if (!m_drawVertices.empty()) {
     m_Window.draw(m_drawVertices.data(), m_drawVertices.size(), sf::Triangles);
   }
