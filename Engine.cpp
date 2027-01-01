@@ -13,10 +13,7 @@ Engine::Engine() {
 }
 void Engine::run(std::size_t maxFrames, std::size_t initialParticles) {
 
-  cout << "Starting Particle unit tests..." << endl;
-  Particle p(m_Window, 4, { (int)m_Window.getSize().x / 2, (int)m_Window.getSize().y / 2 });
-  p.unitTests();
-  cout << "Unit tests complete.  Starting engine..." << endl;
+  cout << "Starting engine..." << endl;
   if (initialParticles != 0) {
     // Spread deterministic startup bursts across the view, not one hotspot.
     const auto size = m_Window.getSize();

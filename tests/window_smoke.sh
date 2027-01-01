@@ -27,12 +27,12 @@ for method in escape close; do
   # Wait until the real SFML window can receive input.
   ids=$(timeout 12s xdotool search --sync --onlyvisible --name '^Click for particles!$')
   window=${ids%%$'\n'*}
-  # Let startup checks finish before sending control events.
+  # Let startup initialization finish before sending control events.
   for ((i=0; i<100; ++i)); do
-    if grep -q 'Unit tests complete.  Starting engine' "$temp/$method.log"; then break; fi
+    if grep -q 'Starting engine' "$temp/$method.log"; then break; fi
     sleep 0.05
   done
-  grep -q 'Unit tests complete.  Starting engine' "$temp/$method.log"
+  grep -q 'Starting engine' "$temp/$method.log"
   xdotool windowfocus --sync "$window"
   timeout 12s xdotool windowsize --sync "$window" 640 480
   xdotool key space
