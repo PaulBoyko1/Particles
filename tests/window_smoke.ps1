@@ -42,7 +42,7 @@ foreach ($method in @('Escape', 'Close')) {
             if ($handle -ne [IntPtr]::Zero) {
                 [uint32]$owner = 0
                 [void][ParticleWindow]::GetWindowThreadProcessId($handle, [ref]$owner)
-                if ($owner -eq $process.Id -and (Select-String -LiteralPath $stdout -SimpleMatch 'Unit tests complete.  Starting engine' -Quiet)) { break }
+                if ($owner -eq $process.Id -and (Select-String -LiteralPath $stdout -SimpleMatch 'Starting engine' -Quiet)) { break }
             }
             $handle = [IntPtr]::Zero
             Start-Sleep -Milliseconds 100

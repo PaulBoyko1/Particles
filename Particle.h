@@ -23,7 +23,7 @@ public:
   Vector2f getVertexPosition(int index) const { return Vector2f(m_A(0, index), m_A(1, index)); }
   //Functions for unit testing
   bool almostEqual(double a, double b, double eps = 0.0001);
-  void unitTests();
+  bool unitTests();
 private:
   float m_ttl;
   int m_numPoints;

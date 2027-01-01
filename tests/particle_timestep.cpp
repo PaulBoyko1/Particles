@@ -28,6 +28,9 @@ int main(int argc, char**) {
         require(value >= 0 && value < 1, "unit random range");
     }
     FixedSizeTarget target;
+    particleRandom().seed(1);
+    Particle transformTests(target, 4, {640, 640});
+    require(transformTests.unitTests(), "legacy matrix and particle transform checks");
     particleRandom().seed(123);
     Particle coarse(target, 8, {640, 640});
     particleRandom().seed(123);
