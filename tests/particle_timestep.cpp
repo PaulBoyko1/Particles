@@ -57,6 +57,24 @@ int main(int argc, char**) {
     const auto expired = coarse.getCenter();
     coarse.update(1);
     require(distance(coarse.getCenter(), expired) == 0, "expired particle moved");
+    // Decimals expressed as float input still accumulate in double precision.
+    // The exact supplied durations at these rates reach or exceed TTL.
+    for (int hz : {30, 60, 240, 1000}) {
+        std::vector<Particle> timed;
+        timed.emplace_back(target, 3, sf::Vector2i{640, 640});
+        const float step = 1.0f / hz;
+        for (int i = 0; i < 5 * hz - 1; ++i) advanceParticles(timed, step);
+        require(timed.size() == 1, "particle expired before its lifetime elapsed");
+        require(std::abs(timed.front().getTTL() - (TTL - double(step) * (5 * hz - 1))) < 1e-10,
+                "remaining lifetime drifted from elapsed step sum");
+        advanceParticles(timed, step);
+        require(timed.empty(), "lifetime rounding delayed expiry by a frame");
+    }
+    Particle tinyStep(target, 3, {640, 640});
+    constexpr float smallDt = 1e-8f;
+    for (int i = 0; i < 1000; ++i) tinyStep.update(smallDt);
+    require(std::abs(tinyStep.getTTL() - (TTL - double(smallDt) * 1000)) < 1e-10,
+            "small positive steps must consume lifetime");
     std::vector<Particle> particles;
     particleRandom().seed(42);
     for (int i = 0; i < 5; ++i) particles.emplace_back(target, 8, sf::Vector2i{640, 640});
