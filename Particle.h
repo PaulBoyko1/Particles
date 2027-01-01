@@ -18,14 +18,14 @@ public:
   // Append independent triangles to a reusable scene buffer, in fan order.
   void appendTriangles(std::vector<sf::Vertex>& vertices) const;
   void update(float dt);
-  float getTTL() const { return m_ttl; }
+  double getTTL() const { return m_ttl; }
   Vector2f getCenter() const { return m_centerCoordinate; }
   Vector2f getVertexPosition(int index) const { return Vector2f(m_A(0, index), m_A(1, index)); }
   //Functions for unit testing
   bool almostEqual(double a, double b, double eps = 0.0001);
   bool unitTests();
 private:
-  float m_ttl;
+  double m_ttl;
   int m_numPoints;
   Vector2f m_centerCoordinate;
   float m_radiansPerSec;
